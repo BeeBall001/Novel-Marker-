@@ -308,15 +308,15 @@
       gap: 4px
     }
 
-    .mobile-scene-switch {
+    .mobile-scene-switch-row {
       display: none
     }
 
     .scene-row {
       display: grid;
-      grid-template-columns: 28px 1fr 18px;
+      grid-template-columns: 24px minmax(0, 1fr) auto;
       align-items: center;
-      gap: 8px;
+      gap: 5px;
       padding: 8px;
       border-radius: 6px;
       color: var(--muted);
@@ -340,12 +340,57 @@
       font-size: 12px
     }
 
-    .scene-row button {
-      opacity: 0;
+    .scene-row-actions {
+      display: flex;
+      gap: 2px
+    }
+
+    .scene-row-actions button {
+      min-width: 20px;
+      padding: 2px;
       color: var(--muted)
     }
 
-    .scene-row:hover button {
+    .scene-row-actions button:hover:not(:disabled) {
+      color: var(--green)
+    }
+
+    .scene-row-actions button:disabled {
+      opacity: .35;
+      cursor: not-allowed
+    }
+
+    .mobile-scene-switch {
+      min-width: 0;
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--white);
+      color: var(--ink);
+      font: 13px var(--sans)
+    }
+
+    .mobile-scene-order {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 17px
+    }
+
+    .mobile-scene-order:disabled {
+      opacity: .4;
+      cursor: not-allowed
+    }
+
+    .mobile-scene-switch-row {
+      display: none
+    }
+
+    .scene-row:hover .scene-row-actions button:not(:disabled) {
       opacity: 1
     }
 
@@ -1838,16 +1883,11 @@
         padding: 28px 22px 38px
       }
 
-      .mobile-scene-switch {
-        display: block;
-        width: 100%;
+      .mobile-scene-switch-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
         margin: 0 0 14px;
-        padding: 10px 12px;
-        border: 1px solid var(--line);
-        border-radius: 7px;
-        background: var(--white);
-        color: var(--ink);
-        font: 13px var(--sans)
       }
 
       .crumb {
@@ -3423,7 +3463,11 @@
       <section class="page active" id="page-write">
         <div class="editor-layout" id="editorLayout" data-mode="article">
           <div class="writing-area">
-            <select class="mobile-scene-switch" id="mobileSceneSelect" aria-label="切換篇章"></select>
+            <div class="mobile-scene-switch-row">
+              <button class="mobile-scene-order" id="moveSceneEarlier" type="button" aria-label="章節上移" title="章節上移">↑</button>
+              <select class="mobile-scene-switch" id="mobileSceneSelect" aria-label="切換篇章"></select>
+              <button class="mobile-scene-order" id="moveSceneLater" type="button" aria-label="章節下移" title="章節下移">↓</button>
+            </div>
             <div class="crumb" id="editorCrumb">雨停之前　/　第一章</div>
             <div class="novel-workbench">
               <h2>故事地圖</h2>
@@ -3810,6 +3854,8 @@
         '下載專案 ZIP': 'Download Project ZIP', '✳　靈感筆記': '✳ Idea Notes',
         '最長連續': 'Longest Streak', '字': 'words', '今日寫作目標': 'Daily Writing Goal',
         '天': 'days', '日': 'Sun', '一': 'Mon', '二': 'Tue', '三': 'Wed', '四': 'Thu', '五': 'Fri', '六': 'Sat',
+        '章節上移': 'Move chapter up', '章節下移': 'Move chapter down',
+        '將章節上移': 'Move chapter up', '將章節下移': 'Move chapter down',
         '字（本章）': 'words (this chapter)', '全專案': 'Entire project',
         '日誌': 'Log', '＋　匯入圖片': '+ Import Images',
         '切換深色模式': 'Toggle dark mode', '故事編輯': 'Story Editor', '加入圖片': 'Add Image',
@@ -5228,14 +5274,26 @@
         state.scenes.forEach((scene, index) => {
           const row = document.createElement('div');
           row.className = 'scene-row' + (scene.id === state.activeScene ? ' active' : '');
-          row.innerHTML = `<span class="scene-num">${String(index + 1).padStart(2, '0')}</span><span class="scene-title"></span><button title="刪除章節" aria-label="刪除章節">×</button>`;
+          row.innerHTML = `<span class="scene-num">${String(index + 1).padStart(2, '0')}</span><span class="scene-title"></span><span class="scene-row-actions"><button type="button" class="scene-move-earlier" title="章節上移" aria-label="將章節上移">↑</button><button type="button" class="scene-move-later" title="章節下移" aria-label="將章節下移">↓</button><button type="button" class="scene-delete" title="刪除章節" aria-label="刪除章節">×</button></span>`;
           row.querySelector('.scene-title').textContent = scene.title;
           row.title = `${scene.kind === 'act' ? '幕' : '篇章'}${scene.parentId ? ` · ${state.scenes.find(parent => parent.id === scene.parentId)?.title || ''}` : ''}`;
           row.addEventListener('click', event => {
             if (event.target.closest('button')) return;
             selectStoryScene(scene.id);
           });
-          row.querySelector('button').addEventListener('click', event => {
+          const moveEarlier = row.querySelector('.scene-move-earlier');
+          const moveLater = row.querySelector('.scene-move-later');
+          moveEarlier.disabled = index === 0;
+          moveLater.disabled = index === state.scenes.length - 1;
+          moveEarlier.addEventListener('click', event => {
+            event.stopPropagation();
+            moveStoryScene(scene.id, -1);
+          });
+          moveLater.addEventListener('click', event => {
+            event.stopPropagation();
+            moveStoryScene(scene.id, 1);
+          });
+          row.querySelector('.scene-delete').addEventListener('click', event => {
             event.stopPropagation();
             deleteStoryNode(scene.id);
           });
@@ -5247,6 +5305,9 @@
           mobileSelect.append(option);
         });
         mobileSelect.value = state.activeScene;
+        const activeIndex = state.scenes.findIndex(scene => scene.id === state.activeScene);
+        $('#moveSceneEarlier').disabled = activeIndex <= 0;
+        $('#moveSceneLater').disabled = activeIndex < 0 || activeIndex >= state.scenes.length - 1;
         const scene = currentScene();
         $('#editorCrumb').textContent = scene ? `${state.name}　/　${scene.title}` : state.name;
       }
@@ -5608,6 +5669,15 @@
       }
       function setStoryView(name) { $$('[data-story-view]').forEach(button => button.classList.toggle('active', button.dataset.storyView === name)); $$('.story-panel').forEach(panel => panel.classList.toggle('active', panel.id === `${name}Panel`)); if (name === 'map') renderStoryNavigation(); if (name === 'scene') updateNovel() }
       function selectStoryScene(id) { state.activeScene = id; stageLineIndex = 0; renderScenes(); render(); setStoryView('scene'); persist() }
+      function moveStoryScene(id, offset) {
+        const index = state.scenes.findIndex(scene => scene.id === id);
+        const nextIndex = index + offset;
+        if (index < 0 || nextIndex < 0 || nextIndex >= state.scenes.length) return;
+        const [scene] = state.scenes.splice(index, 1);
+        state.scenes.splice(nextIndex, 0, scene);
+        render();
+        persist();
+      }
       function updateNodeEditor() { const scene = currentScene(); if (!scene) return; const chapters = state.scenes.filter(item => item.kind !== 'act'); $('#activeNodeKind').textContent = scene.kind === 'act' ? '幕' : '篇章'; $('#activeNodeTitle').value = scene.title; const parent = state.scenes.find(item => item.id === scene.parentId); $('#activeNodeParent').textContent = scene.kind === 'act' && parent ? `隸屬篇章：${parent.title}` : ''; $('#mapPointTitle').value = scene.title; $('#mapPointType').value = scene.kind === 'act' ? 'act' : 'chapter'; const parentSelect = $('#mapPointParent'), newParent = $('#newSceneParent');[parentSelect, newParent].forEach(select => { if (!select) return; const selected = select === parentSelect ? scene.parentId : (newParent.value || chapters[0]?.id || ''); select.innerHTML = ''; chapters.forEach(chapter => { const option = document.createElement('option'); option.value = chapter.id; option.textContent = chapter.title; select.append(option) }); if (!chapters.length) { const option = document.createElement('option'); option.value = ''; option.textContent = '先新增篇章'; select.append(option) } select.value = selected }); $('#mapParentWrap').classList.toggle('hidden', scene.kind !== 'act'); $('#newSceneParentWrap').classList.toggle('hidden', $('#newSceneType').value !== 'act') }
       function renderStoryNavigation() { const board = $('#mapBoard'); if (!board) return; board.querySelectorAll('.map-node,.map-connector').forEach(node => node.remove()); const background = state.map?.background || ''; board.classList.toggle('has-background', Boolean(background)); board.style.backgroundImage = background ? `linear-gradient(#fff2,#fff2),url("${background}")` : ''; state.scenes.forEach((scene, index) => { if (!Number.isFinite(scene.mapX)) scene.mapX = 18 + (index * 21) % 65; if (!Number.isFinite(scene.mapY)) scene.mapY = 25 + (index * 27) % 55 }); state.scenes.forEach(scene => { const node = document.createElement('button'); node.type = 'button'; node.className = `map-node ${scene.kind === 'act' ? 'map-node-act' : 'map-node-chapter'}${scene.id === state.activeScene ? ' active' : ''}`; node.style.left = `${scene.mapX}%`; node.style.top = `${scene.mapY}%`; node.dataset.sceneId = scene.id; node.setAttribute('aria-label', `開啟${scene.kind === 'act' ? '幕' : '篇章'}：${scene.title}`); node.innerHTML = `<span class="map-pin"><span>${scene.kind === 'act' ? '◆' : '●'}</span></span><span class="map-label"></span>`; const parent = state.scenes.find(item => item.id === scene.parentId); node.querySelector('.map-label').textContent = `${scene.kind === 'act' ? '幕' : '篇章'} · ${scene.title}`; node.title = parent ? `所屬篇章：${parent.title}` : scene.title; node.addEventListener('click', () => { if (node.dataset.suppressClick === '1') { delete node.dataset.suppressClick; return } selectStoryScene(scene.id) }); node.addEventListener('pointerdown', event => { node.setPointerCapture(event.pointerId); node.dataset.dragging = '1'; node.dataset.dragStartX = event.clientX; node.dataset.dragStartY = event.clientY; node.dataset.dragMoved = '0'; event.preventDefault() }); node.addEventListener('pointermove', event => { if (node.dataset.dragging !== '1' || Math.hypot(event.clientX - Number(node.dataset.dragStartX), event.clientY - Number(node.dataset.dragStartY)) < 5) return; node.dataset.dragMoved = '1'; const bounds = board.getBoundingClientRect(); scene.mapX = Math.max(4, Math.min(96, (event.clientX - bounds.left) / bounds.width * 100)); scene.mapY = Math.max(7, Math.min(91, (event.clientY - bounds.top) / bounds.height * 100)); node.style.left = `${scene.mapX}%`; node.style.top = `${scene.mapY}%`; drawMapConnectors() }); node.addEventListener('pointerup', () => { if (node.dataset.dragging !== '1') return; if (node.dataset.dragMoved === '1') { node.dataset.suppressClick = '1'; setTimeout(() => delete node.dataset.suppressClick, 400); persist() } delete node.dataset.dragging; delete node.dataset.dragMoved }); node.addEventListener('pointercancel', () => { delete node.dataset.dragging; delete node.dataset.dragMoved; persist() }); board.append(node) }); drawMapConnectors(); updateNodeEditor() }
       function drawMapConnectors() { const board = $('#mapBoard'); if (!board) return; board.querySelectorAll('.map-connector').forEach(line => line.remove()); const rect = board.getBoundingClientRect(); state.scenes.filter(scene => scene.kind === 'act' && scene.parentId).forEach(scene => { const parent = state.scenes.find(item => item.id === scene.parentId); if (!parent) return; const x1 = parent.mapX / 100 * rect.width, y1 = parent.mapY / 100 * rect.height, x2 = scene.mapX / 100 * rect.width, y2 = scene.mapY / 100 * rect.height, dx = x2 - x1, dy = y2 - y1, line = document.createElement('div'); line.className = 'map-connector'; line.style.left = `${x1}px`; line.style.top = `${y1}px`; line.style.width = `${Math.hypot(dx, dy)}px`; line.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`; board.prepend(line) }) }
@@ -5996,6 +6066,8 @@
         setEditorMode(button.dataset.editorMode);
       }));
       $('#mobileSceneSelect').addEventListener('change', event => selectStoryScene(event.target.value));
+      $('#moveSceneEarlier').addEventListener('click', () => moveStoryScene(state.activeScene, -1));
+      $('#moveSceneLater').addEventListener('click', () => moveStoryScene(state.activeScene, 1));
       $('#newSceneType').addEventListener('change', updateNodeEditor); $('#addScene').addEventListener('click', () => openNodeModal('chapter')); $('#confirmScene').addEventListener('click', createStoryNode); $('#sceneModal').addEventListener('click', event => { if (event.target.id === 'sceneModal') event.currentTarget.classList.remove('open') }); $('#cancelScene').addEventListener('click', () => $('#sceneModal').classList.remove('open'));
       $('#articleTitle').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; scene.articleTitle = event.target.value; state.title = event.target.value; persist() }); $('#articleSubtitle').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; scene.articleSubtitle = event.target.value; state.subtitle = event.target.value; persist() }); $('#articleBody').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; syncSceneText(scene, event.target.value, 'article'); persist() }); $('#sceneContent').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; syncSceneText(scene, event.target.value, 'novel'); renderStoryNavigation(); persist() }); $('#activeNodeTitle').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; scene.title = event.target.value; $('#mapPointTitle').value = scene.title; $('#editorCrumb').textContent = `${state.name}　/　${scene.title}`; document.querySelectorAll(`.map-node[data-scene-id="${scene.id}"] .map-label`).forEach(label => label.textContent = `${scene.kind === 'act' ? '幕' : '篇章'} · ${scene.title}`); persist() }); $('#activeNodeTitle').addEventListener('change', () => { const scene = currentScene(); if (scene && !scene.title.trim()) { scene.title = '未命名節點'; $('#activeNodeTitle').value = scene.title; $('#mapPointTitle').value = scene.title; renderScenes(); renderStoryNavigation() } persist() }); $('#mapPointTitle').addEventListener('input', event => { $('#activeNodeTitle').value = event.target.value; $('#activeNodeTitle').dispatchEvent(new Event('input')) }); $('#mapPointType').addEventListener('change', event => { const scene = currentScene(); if (!scene) return; if (event.target.value === 'act') { const chapters = state.scenes.filter(item => item.kind !== 'act' && item.id !== scene.id); if (!chapters.length) { event.target.value = 'chapter'; toast('請先新增一個篇章，才能將此節點設為幕。'); return } scene.kind = 'act'; scene.parentId = $('#mapPointParent').value || chapters[0].id } else { scene.kind = 'chapter'; scene.parentId = '' } render(); setStoryView('map'); persist() }); $('#mapPointParent').addEventListener('change', event => { const scene = currentScene(); if (scene && scene.kind === 'act') { scene.parentId = event.target.value; renderScenes(); renderStoryNavigation(); persist() } });
       $$('[data-story-view]').forEach(button => button.addEventListener('click', () => setStoryView(button.dataset.storyView)));
