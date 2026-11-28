@@ -308,6 +308,10 @@
       gap: 4px
     }
 
+    .mobile-scene-switch {
+      display: none
+    }
+
     .scene-row {
       display: grid;
       grid-template-columns: 28px 1fr 18px;
@@ -510,7 +514,8 @@
     .word-meta {
       margin-left: auto;
       color: var(--muted);
-      font: 10px var(--mono)
+      font: 10px var(--mono);
+      white-space: nowrap
     }
 
     .editor {
@@ -1547,6 +1552,23 @@
       min-height: 1em
     }
 
+    .cloud-project-comparison {
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6
+    }
+
+    @media(max-width:620px) {
+      .word-meta {
+        white-space: normal;
+        text-align: right;
+        line-height: 1.5
+      }
+    }
+
     .settings-block input {
       width: min(100%, 460px);
       padding: 10px;
@@ -1814,6 +1836,18 @@
 
       .writing-area {
         padding: 28px 22px 38px
+      }
+
+      .mobile-scene-switch {
+        display: block;
+        width: 100%;
+        margin: 0 0 14px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--white);
+        color: var(--ink);
+        font: 13px var(--sans)
       }
 
       .crumb {
@@ -3389,6 +3423,7 @@
       <section class="page active" id="page-write">
         <div class="editor-layout" id="editorLayout" data-mode="article">
           <div class="writing-area">
+            <select class="mobile-scene-switch" id="mobileSceneSelect" aria-label="切換篇章"></select>
             <div class="crumb" id="editorCrumb">雨停之前　/　第一章</div>
             <div class="novel-workbench">
               <h2>故事地圖</h2>
@@ -3411,7 +3446,7 @@
                     <option value="14">小</option>
                     <option value="16" selected>標準</option>
                     <option value="18">大</option>
-                  </select><span class="word-meta"><span id="wordCount">0</span> 字</span></div><textarea class="editor"
+                  </select><span class="word-meta"><span id="wordCount">0</span> <span id="chapterWordLabel">字（本章）</span> · <span id="projectWordLabel">全專案</span> <span id="projectWordCount">0</span> 字</span></div><textarea class="editor"
                   id="articleBody" spellcheck="false" placeholder="故事從這裡開始……"></textarea>
                 <div class="focus-footer"><button class="checkin-button" id="checkinButton">◷　完成今日寫作</button><span
                     id="checkinHint">寫下 1 個字就能留下今天的紀錄</span></div>
@@ -3669,6 +3704,7 @@
               <label class="login-field-label">密碼
                 <input id="cloudPassword" type="password" autocomplete="current-password">
               </label>
+              <p>使用 Quillframe 雲端帳戶的電郵和密碼；這不是 Google 登入，也不會使用你的 Gmail 密碼。</p>
               <div class="cloud-button-row">
                 <button class="top-action sync-btn" id="cloudSignIn" type="button">登入</button>
                 <button class="top-action" id="cloudSignUp" type="button">建立帳戶</button>
@@ -3680,6 +3716,7 @@
                 <label class="login-field-label">雲端專案
                   <select id="cloudProjectList"></select>
                 </label>
+                <p class="cloud-project-comparison" id="cloudWordComparison" role="status" aria-live="polite"></p>
                 <div class="cloud-button-row">
                   <button class="top-action" id="cloudRefreshProjects" type="button">重新載入清單</button>
                   <button class="top-action" id="cloudLoadProject" type="button">載入至此裝置</button>
@@ -3773,6 +3810,7 @@
         '下載專案 ZIP': 'Download Project ZIP', '✳　靈感筆記': '✳ Idea Notes',
         '最長連續': 'Longest Streak', '字': 'words', '今日寫作目標': 'Daily Writing Goal',
         '天': 'days', '日': 'Sun', '一': 'Mon', '二': 'Tue', '三': 'Wed', '四': 'Thu', '五': 'Fri', '六': 'Sat',
+        '字（本章）': 'words (this chapter)', '全專案': 'Entire project',
         '日誌': 'Log', '＋　匯入圖片': '+ Import Images',
         '切換深色模式': 'Toggle dark mode', '故事編輯': 'Story Editor', '加入圖片': 'Add Image',
         '✳　我的靈感筆記': '✳ My Idea Notes', '✳ 我的靈感筆記': '✳ My Idea Notes',
@@ -3813,6 +3851,7 @@
         'Publishable／anon key（公開用戶端金鑰，不可填 service_role）': 'Publishable / anon key (public client key; never use service_role)',
         '儲存雲端連線設定': 'Save Cloud Connection',
         '尚未設定雲端服務。': 'Cloud service is not configured.',
+        '使用 Quillframe 雲端帳戶的電郵和密碼；這不是 Google 登入，也不會使用你的 Gmail 密碼。': 'Use your Quillframe cloud account email and password. This is not Google sign-in and does not use your Gmail password.',
         '請以 HTTPS 網站或 localhost 開啟此應用程式，file:// 無法進行雲端登入。': 'Open this app on an HTTPS site or localhost. Cloud sign-in is unavailable from file://.',
         '專案資料已刪除，但部分圖片未能清理；可在 Supabase Storage 手動移除。': 'Project data was deleted, but some images could not be removed. You can delete them manually in Supabase Storage.',
         '此操作無法復原。若要保留內容，請先下載完整專案 ZIP 備份。若專案已同步至雲端，請到設定另行刪除雲端副本。': 'This cannot be undone. Download a complete project ZIP first if you want to keep this data. If the project was synced to the cloud, delete its cloud copy separately in Settings.',
@@ -3976,6 +4015,9 @@
         return value;
       }
       function confirmAction(message) { return window.confirm(translateText(message)); }
+      function confirmCloudAction(firstMessage, finalMessage) {
+        return confirmAction(firstMessage) && confirmAction(finalMessage);
+      }
       function isUserContentNode(node) {
         return Boolean(node.parentElement?.closest('.cloud-project-name, .scene-title, .crumb, .inspiration-note-content, .asset-library-description, .background-asset-description, .role-directory-name, .map-label, .stage-dialogue p, .stage-dialogue strong, .fragment-source-text, .fragment-dialogue-text'));
       }
@@ -4123,12 +4165,38 @@
           select.disabled = true;
         } else {
           items.forEach(item => {
-            const option = new Option(item.name || '未命名專案', item.id);
+            const count = Number.isInteger(item.wordCount) ? item.wordCount : cloudProjectArticleWords(item.data);
+            const option = new Option(`${item.name || '未命名專案'}（${count.toLocaleString('zh-Hant')} 字）`, item.id);
             option.className = 'cloud-project-name';
+            option.dataset.wordCount = String(count);
+            option.dataset.projectName = item.name || '未命名專案';
             select.append(option);
           });
           select.disabled = false;
         }
+        updateCloudWordComparison();
+      }
+      function updateCloudWordComparison() {
+        const element = $('#cloudWordComparison');
+        if (!element) return;
+        const localName = state?.name || '未命名專案';
+        const localCount = projectArticleWords();
+        const selected = $('#cloudProjectList').selectedOptions[0];
+        if (!selected?.value) {
+          setLocalizedText(element,
+            `目前裝置「${localName}」：${localCount.toLocaleString('zh-Hant')} 字。選擇雲端專案後即可比較。`,
+            `This device, “${localName}”: ${localCount.toLocaleString('en-US')} words. Select a cloud project to compare.`);
+          return;
+        }
+        const remoteCount = Number(selected.dataset.wordCount) || 0;
+        const difference = remoteCount - localCount;
+        const diffText = difference > 0 ? `多 ${difference.toLocaleString('zh-Hant')} 字`
+          : difference < 0 ? `少 ${Math.abs(difference).toLocaleString('zh-Hant')} 字` : '字數相同';
+        const enDiff = difference > 0 ? `${difference.toLocaleString('en-US')} more`
+          : difference < 0 ? `${Math.abs(difference).toLocaleString('en-US')} fewer` : 'same word count';
+        setLocalizedText(element,
+          `目前裝置「${localName}」：${localCount.toLocaleString('zh-Hant')} 字；雲端「${selected.dataset.projectName}」：${remoteCount.toLocaleString('zh-Hant')} 字（雲端${diffText}）。`,
+          `This device, “${localName}”: ${localCount.toLocaleString('en-US')} words; cloud, “${selected.dataset.projectName}”: ${remoteCount.toLocaleString('en-US')} words (${enDiff}).`);
       }
       function validateCloudConfig(url, key) {
         let parsed;
@@ -4202,10 +4270,14 @@
       async function refreshCloudProjects() {
         if (!cloudClient || !cloudUser) throw new Error('請先設定雲端服務並登入。');
         const { data, error } = await cloudClient.from('quillframe_projects')
-          .select('id, name, revision, updated_at')
+          .select('id, name, revision, updated_at, data')
           .order('updated_at', { ascending: false });
         if (error) throw error;
-        renderCloudProjectList(data || []);
+        const projectsWithCounts = (data || []).map(item => ({
+          ...item,
+          wordCount: cloudProjectArticleWords(item.data)
+        }));
+        renderCloudProjectList(projectsWithCounts);
         setCloudStatus(data?.length ? `已載入 ${data.length} 個雲端專案。` : '帳戶尚無雲端專案；可上傳目前專案。',
           data?.length ? `Loaded ${data.length} cloud project(s).` : 'No cloud projects yet. Upload the current project to get started.');
         return data || [];
@@ -4326,11 +4398,11 @@
         saveLibraryNow();
         const project = projects.find(item => item.id === activeProjectId);
         if (!project) throw new Error('找不到目前專案。');
-        if (project.cloudOwnerId === cloudUser.id && Number.isInteger(project.cloudRevision)) {
-          await saveCloudProject(project);
-          return;
-        }
-        if (!confirmAction(`要將「${state.name || '未命名專案'}」上傳至目前登入的雲端帳戶嗎？`)) return;
+        const wordsToUpload = projectArticleWords();
+        const isUpdate = project.cloudOwnerId === cloudUser.id && Number.isInteger(project.cloudRevision);
+        const action = isUpdate ? '同步並更新雲端副本' : '首次上傳目前專案';
+        const detail = `即將${action}「${project.data.name || '未命名專案'}」（${wordsToUpload.toLocaleString('zh-Hant')} 字）。`;
+        if (!confirmCloudAction(detail, `再次確認：將「${project.data.name || '未命名專案'}」的 ${wordsToUpload.toLocaleString('zh-Hant')} 字內容寫入雲端帳戶？`)) return;
         await saveCloudProject(project);
         await refreshCloudProjects();
         setCloudStatus(`「${project.data.name || '未命名專案'}」已同步至雲端。`,
@@ -4344,7 +4416,12 @@
           .select('id, user_id, name, data, revision, updated_at').eq('id', id).single();
         if (error) throw error;
         const existing = projects.find(project => project.id === remote.id);
-        if (existing && !confirmAction(`載入「${remote.name}」會取代此裝置上同 ID 的專案資料。請先確認本機內容已保存；仍要繼續嗎？`)) return;
+        const localWords = existing ? projectArticleWords(existing.data) : projectArticleWords();
+        const remoteWords = cloudProjectArticleWords(remote.data);
+        const impact = existing
+          ? `載入會取代此裝置上同 ID 的「${existing.data.name || existing.name || '未命名專案'}」（${localWords.toLocaleString('zh-Hant')} 字），雲端版本為 ${remoteWords.toLocaleString('zh-Hant')} 字。`
+          : `載入會將「${remote.name}」（${remoteWords.toLocaleString('zh-Hant')} 字）新增至此裝置，不會取代其他專案。`;
+        if (!confirmCloudAction(impact, `再次確認：要載入雲端專案「${remote.name}」至此裝置嗎？`)) return;
         const restoredData = await cloudDecodeValue(remote.data);
         if (!restoredData || !Array.isArray(restoredData.scenes)) throw new Error('雲端專案資料格式無效。');
         const nextProjects = projects.slice();
@@ -4397,7 +4474,8 @@
         const id = $('#cloudProjectList').value;
         const option = $('#cloudProjectList').selectedOptions[0];
         if (!id || !option) throw new Error('請先選擇雲端專案。');
-        if (!confirmAction(`確定永久刪除雲端專案「${option.textContent}」及其圖片嗎？此操作無法復原。`)) return;
+        if (!confirmCloudAction(`即將永久刪除雲端專案「${option.textContent}」及其圖片。`,
+          `最後確認：永久刪除「${option.dataset.projectName || option.textContent}」？此操作無法復原。`)) return;
         const { data, error } = await cloudClient.from('quillframe_projects')
           .delete().eq('id', id).select('id').maybeSingle();
         if (error) throw error;
@@ -4440,13 +4518,19 @@
       function projectWrittenWords() {
         return (state.scenes || []).reduce((sum, scene) => sum + words(scene?.articleBody || scene?.text || ''), 0);
       }
-      function projectArticleWords() {
-        return (state.scenes || []).reduce((sum, scene) => {
-          const article = typeof scene?.articleBody === 'string'
-            ? scene.articleBody
-            : (typeof scene?.text === 'string' ? scene.text : '');
-          return sum + words(article);
-        }, 0);
+      function sceneArticleWords(scene) {
+        const text = typeof scene?.articleBody === 'string'
+          ? scene.articleBody
+          : (typeof scene?.text === 'string' ? scene.text : '');
+        return words(text);
+      }
+      function projectArticleWords(projectData = state) {
+        return (projectData?.scenes || []).reduce((sum, scene) => sum + sceneArticleWords(scene), 0);
+      }
+      function cloudProjectArticleWords(data) {
+        return Array.isArray(data?.scenes)
+          ? data.scenes.reduce((sum, scene) => sum + sceneArticleWords(scene), 0)
+          : 0;
       }
       function ensureDailyProgress() {
         const today = localDay();
@@ -5137,7 +5221,35 @@
         updateNovel();
         updateNodeEditor();
       }
-      function renderScenes() { const list = $('#sceneList'); list.innerHTML = ''; state.scenes.forEach((scene, i) => { const row = document.createElement('div'); row.className = 'scene-row' + (scene.id === state.activeScene ? ' active' : ''); row.innerHTML = `<span class="scene-num">${String(i + 1).padStart(2, '0')}</span><span class="scene-title"></span><button title="刪除章節" aria-label="刪除章節">×</button>`; row.querySelector('.scene-title').textContent = scene.title; row.title = `${scene.kind === 'act' ? '幕' : '篇章'}${scene.parentId ? ` · ${state.scenes.find(parent => parent.id === scene.parentId)?.title || ''}` : ''}`; row.addEventListener('click', event => { if (event.target.closest('button')) return; selectStoryScene(scene.id) }); row.querySelector('button').addEventListener('click', event => { event.stopPropagation(); deleteStoryNode(scene.id) }); list.append(row) }); const scene = currentScene(); $('#editorCrumb').textContent = scene ? `${state.name}　/　${scene.title}` : state.name }
+      function renderScenes() {
+        const list = $('#sceneList'), mobileSelect = $('#mobileSceneSelect');
+        list.replaceChildren();
+        mobileSelect.replaceChildren();
+        state.scenes.forEach((scene, index) => {
+          const row = document.createElement('div');
+          row.className = 'scene-row' + (scene.id === state.activeScene ? ' active' : '');
+          row.innerHTML = `<span class="scene-num">${String(index + 1).padStart(2, '0')}</span><span class="scene-title"></span><button title="刪除章節" aria-label="刪除章節">×</button>`;
+          row.querySelector('.scene-title').textContent = scene.title;
+          row.title = `${scene.kind === 'act' ? '幕' : '篇章'}${scene.parentId ? ` · ${state.scenes.find(parent => parent.id === scene.parentId)?.title || ''}` : ''}`;
+          row.addEventListener('click', event => {
+            if (event.target.closest('button')) return;
+            selectStoryScene(scene.id);
+          });
+          row.querySelector('button').addEventListener('click', event => {
+            event.stopPropagation();
+            deleteStoryNode(scene.id);
+          });
+          list.append(row);
+
+          const option = document.createElement('option');
+          option.value = scene.id;
+          option.textContent = `${scene.kind === 'act' ? '幕' : '篇章'} ${String(index + 1).padStart(2, '0')}｜${scene.title}`;
+          mobileSelect.append(option);
+        });
+        mobileSelect.value = state.activeScene;
+        const scene = currentScene();
+        $('#editorCrumb').textContent = scene ? `${state.name}　/　${scene.title}` : state.name;
+      }
       function renderBackgroundLibrary() {
         const grid = $('#backgroundLibraryGrid'), scene = currentScene(), fragments = scene ? sceneFragments(scene) : [];
         grid.replaceChildren();
@@ -5391,10 +5503,14 @@
       function renderStats() {
         ensureDailyProgress();
         const todayCount = todayWrittenWords();
+        const currentSceneCount = sceneArticleWords(currentScene());
         const totalCount = projectArticleWords();
         const dailyGoal = state.dailyGoal || 500;
         const progress = Math.min(100, Math.round(todayCount / dailyGoal * 100));
-        $('#wordCount').textContent = totalCount.toLocaleString('zh-Hant');
+        $('#wordCount').textContent = currentSceneCount.toLocaleString('zh-Hant');
+        $('#projectWordCount').textContent = totalCount.toLocaleString('zh-Hant');
+        setLocalizedText($('#chapterWordLabel'), '字（本章）', 'words (this chapter)');
+        setLocalizedText($('#projectWordLabel'), '全專案', 'Entire project');
         $('#goalProgress').textContent = todayCount;
         $('#dailyGoalInput').value = dailyGoal;
         $('#settingsDailyGoal').textContent = dailyGoal.toLocaleString('zh-Hant');
@@ -5440,6 +5556,7 @@
         });
         $('#bestStreak').textContent = best;
         renderCalendar();
+        updateCloudWordComparison();
       }
       function renderCalendar() { const cal = $('#calendar'); if (!cal) return; cal.innerHTML = '';['日', '一', '二', '三', '四', '五', '六'].forEach(d => { const el = document.createElement('div'); el.className = 'weekday'; el.textContent = d; cal.appendChild(el) }); const now = new Date(), first = new Date(now.getFullYear(), now.getMonth(), 1), last = new Date(now.getFullYear(), now.getMonth() + 1, 0); for (let i = 0; i < first.getDay(); i++) { const empty = document.createElement('div'); empty.className = 'cal-day'; cal.appendChild(empty) } for (let day = 1; day <= last.getDate(); day++) { const date = new Date(now.getFullYear(), now.getMonth(), day), key = localDay(date), entry = state.logs[key], el = document.createElement('div'); el.className = 'cal-day' + (entry ? ' has-entry' : '') + (key === localDay() ? ' selected' : ''); el.textContent = day; if (entry) { const count = document.createElement('span'); count.className = 'cal-count'; count.textContent = `${entry} 字`; el.appendChild(count) } cal.appendChild(el) } }
       function renderStageDialogue(scene) {
@@ -5878,6 +5995,7 @@
         if (activePage !== 'write') switchPage('write');
         setEditorMode(button.dataset.editorMode);
       }));
+      $('#mobileSceneSelect').addEventListener('change', event => selectStoryScene(event.target.value));
       $('#newSceneType').addEventListener('change', updateNodeEditor); $('#addScene').addEventListener('click', () => openNodeModal('chapter')); $('#confirmScene').addEventListener('click', createStoryNode); $('#sceneModal').addEventListener('click', event => { if (event.target.id === 'sceneModal') event.currentTarget.classList.remove('open') }); $('#cancelScene').addEventListener('click', () => $('#sceneModal').classList.remove('open'));
       $('#articleTitle').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; scene.articleTitle = event.target.value; state.title = event.target.value; persist() }); $('#articleSubtitle').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; scene.articleSubtitle = event.target.value; state.subtitle = event.target.value; persist() }); $('#articleBody').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; syncSceneText(scene, event.target.value, 'article'); persist() }); $('#sceneContent').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; syncSceneText(scene, event.target.value, 'novel'); renderStoryNavigation(); persist() }); $('#activeNodeTitle').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; scene.title = event.target.value; $('#mapPointTitle').value = scene.title; $('#editorCrumb').textContent = `${state.name}　/　${scene.title}`; document.querySelectorAll(`.map-node[data-scene-id="${scene.id}"] .map-label`).forEach(label => label.textContent = `${scene.kind === 'act' ? '幕' : '篇章'} · ${scene.title}`); persist() }); $('#activeNodeTitle').addEventListener('change', () => { const scene = currentScene(); if (scene && !scene.title.trim()) { scene.title = '未命名節點'; $('#activeNodeTitle').value = scene.title; $('#mapPointTitle').value = scene.title; renderScenes(); renderStoryNavigation() } persist() }); $('#mapPointTitle').addEventListener('input', event => { $('#activeNodeTitle').value = event.target.value; $('#activeNodeTitle').dispatchEvent(new Event('input')) }); $('#mapPointType').addEventListener('change', event => { const scene = currentScene(); if (!scene) return; if (event.target.value === 'act') { const chapters = state.scenes.filter(item => item.kind !== 'act' && item.id !== scene.id); if (!chapters.length) { event.target.value = 'chapter'; toast('請先新增一個篇章，才能將此節點設為幕。'); return } scene.kind = 'act'; scene.parentId = $('#mapPointParent').value || chapters[0].id } else { scene.kind = 'chapter'; scene.parentId = '' } render(); setStoryView('map'); persist() }); $('#mapPointParent').addEventListener('change', event => { const scene = currentScene(); if (scene && scene.kind === 'act') { scene.parentId = event.target.value; renderScenes(); renderStoryNavigation(); persist() } });
       $$('[data-story-view]').forEach(button => button.addEventListener('click', () => setStoryView(button.dataset.storyView)));
@@ -6043,7 +6161,11 @@
       }
       $('#saveCloudConfig').addEventListener('click', async () => {
         try {
-          cloudConfig = validateCloudConfig($('#cloudProjectUrl').value.trim(), $('#cloudPublishableKey').value.trim());
+          const nextConfig = validateCloudConfig($('#cloudProjectUrl').value.trim(), $('#cloudPublishableKey').value.trim());
+          if (cloudConfig && (cloudConfig.url !== nextConfig.url || cloudConfig.key !== nextConfig.key)
+            && !confirmCloudAction('即將更改此瀏覽器使用的 Supabase 連線設定，可能會切換到另一個雲端專案。',
+              '再次確認：儲存新的雲端網址和公開金鑰？')) return;
+          cloudConfig = nextConfig;
           localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
           await initializeCloudClient();
         } catch (error) {
@@ -6068,6 +6190,8 @@
           if (!cloudClient) throw new Error('請先儲存有效的 Supabase 連線設定。');
           const email = $('#cloudEmail').value.trim(), password = $('#cloudPassword').value;
           if (!email || !password) throw new Error('請輸入電子郵件和密碼。');
+          if (!confirmCloudAction(`將以 ${email} 建立 Quillframe 雲端帳戶。`,
+            `再次確認：向目前設定的 Supabase 專案建立此帳戶？`)) return;
           const { data, error } = await cloudClient.auth.signUp({ email, password });
           if (error) throw error;
           $('#cloudPassword').value = '';
@@ -6093,6 +6217,7 @@
         try { await refreshCloudProjects() }
         catch (error) { reportCloudError('無法載入雲端專案清單', 'Could not load cloud projects', error) }
       });
+      $('#cloudProjectList').addEventListener('change', updateCloudWordComparison);
       $('#cloudSyncCurrent').addEventListener('click', async () => {
         try { await uploadCurrentProject() }
         catch (error) { handleCloudActionError('無法同步目前專案', 'Could not sync current project', error) }
@@ -6108,7 +6233,11 @@
       $('#cloudOverwriteCurrent').addEventListener('click', async () => {
         const conflictId = cloudConflictProjectId || activeProjectId;
         const project = projects.find(item => item.id === conflictId);
-        if (!project || !confirmAction(`雲端版本將被「${project.data.name || '未命名專案'}」取代。請先確認此裝置保留的是正確版本；確定覆蓋嗎？`)) return;
+        const wordsToUpload = project ? projectArticleWords(project.data) : 0;
+        if (!project || !confirmCloudAction(
+          `雲端版本「${project.data.name || '未命名專案'}」將被此裝置的 ${wordsToUpload.toLocaleString('zh-Hant')} 字版本取代。`,
+          `最後確認：以此裝置版本覆蓋雲端「${project.data.name || '未命名專案'}」？`
+        )) return;
         try {
           saveLibraryNow();
           await saveCloudProject(project, true);
