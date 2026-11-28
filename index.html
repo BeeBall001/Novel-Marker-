@@ -1573,6 +1573,112 @@
       max-width: 570px
     }
 
+    .cloud-config-card {
+      display: grid;
+      gap: 12px;
+      width: min(100%, 760px);
+      margin: 14px 0;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--white)
+    }
+
+    .cloud-config-heading,
+    .cloud-config-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px
+    }
+
+    .cloud-config-heading strong {
+      font: 13px var(--serif)
+    }
+
+    .cloud-config-badge {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 10px
+    }
+
+    .cloud-config-help {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.7
+    }
+
+    .cloud-config-fields {
+      display: grid;
+      gap: 12px
+    }
+
+    .cloud-config-fields .login-field-label {
+      gap: 5px;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600
+    }
+
+    .cloud-config-fields .login-field-label small {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 400
+    }
+
+    .cloud-config-fields .login-field-label input {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 12px;
+      font: 12px var(--mono)
+    }
+
+    .cloud-key-input {
+      display: flex;
+      min-width: 0;
+      gap: 7px
+    }
+
+    .cloud-key-input input {
+      flex: 1;
+      min-width: 0
+    }
+
+    .cloud-key-toggle {
+      min-width: 68px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 11px
+    }
+
+    .cloud-config-actions {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      padding-top: 2px
+    }
+
+    .cloud-config-actions .top-action {
+      min-height: 40px;
+      padding: 9px 14px
+    }
+
+    .cloud-config-actions small {
+      color: var(--muted);
+      font-size: 10px
+    }
+
+    #cloudStatus {
+      margin: 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 11px
+    }
+
     .cloud-auth-controls,
     .cloud-project-controls {
       display: grid;
@@ -1621,6 +1727,17 @@
       border-radius: 5px;
       background: var(--white);
       font: 12px var(--mono)
+    }
+
+    @media(max-width:620px) {
+      .cloud-config-card {
+        padding: 13px
+      }
+
+      .cloud-config-actions {
+        align-items: stretch;
+        flex-direction: column
+      }
     }
 
     .setting-actions {
@@ -3733,14 +3850,31 @@
             <h3>雲端同步</h3>
             <p>登入 Supabase 後，可將目前專案同步到雲端並在其他裝置載入。網站仍會先儲存到此裝置；雲端同步需要 HTTPS 網址（或 localhost）。請先在 Supabase 建立專案、執行設定 SQL，並將網站網址加入 Auth 的允許網址。</p>
             <p><a href="supabase/setup.sql" download>下載 Supabase 資料庫設定 SQL</a></p>
-            <label class="login-field-label">Supabase Project URL
-              <input id="cloudProjectUrl" type="url" autocomplete="url" placeholder="https://your-project.supabase.co">
-            </label>
-            <label class="login-field-label">Publishable／anon key（公開用戶端金鑰，不可填 service_role） 
-              <input id="cloudPublishableKey" type="text" autocomplete="off" spellcheck="false" placeholder="sb_publishable_... 或 anon key">
-            </label>
-            <button class="top-action" id="saveCloudConfig" type="button">儲存雲端連線設定</button>
-            <p id="cloudStatus" role="status" aria-live="polite">尚未設定雲端服務。</p>
+            <section class="cloud-config-card" aria-labelledby="cloudConfigHeading">
+              <div class="cloud-config-heading">
+                <strong id="cloudConfigHeading">Supabase 連線設定</strong>
+                <span class="cloud-config-badge" id="cloudConfigBadge">尚未設定</span>
+              </div>
+              <p class="cloud-config-help">填入 Supabase 專案網址和公開用戶端金鑰。這些設定只儲存在目前瀏覽器；公開金鑰可供網站使用，但絕不可填入 Secret／service_role 金鑰。</p>
+              <div class="cloud-config-fields">
+                <label class="login-field-label">Project URL
+                  <small>Supabase 專案首頁顯示的網址，例如 https://your-project.supabase.co</small>
+                  <input id="cloudProjectUrl" type="url" autocomplete="url" placeholder="https://your-project.supabase.co">
+                </label>
+                <label class="login-field-label">Publishable／anon key
+                  <small>使用以 sb_publishable_ 開頭的公開金鑰；舊專案可使用 anon key。</small>
+                  <span class="cloud-key-input">
+                    <input id="cloudPublishableKey" type="password" autocomplete="off" spellcheck="false" placeholder="sb_publishable_..." aria-label="Supabase Publishable 或 anon 公開金鑰">
+                    <button class="cloud-key-toggle" id="cloudKeyToggle" type="button" aria-pressed="false">顯示</button>
+                  </span>
+                </label>
+              </div>
+              <div class="cloud-config-actions">
+                <button class="top-action sync-btn" id="saveCloudConfig" type="button">儲存並測試連線</button>
+                <small>設定只影響此裝置和瀏覽器，不會更改其他用家的設定。</small>
+              </div>
+              <p id="cloudStatus" role="status" aria-live="polite">尚未設定雲端服務。</p>
+            </section>
             <div class="cloud-auth-controls">
               <label class="login-field-label">電子郵件
                 <input id="cloudEmail" type="email" autocomplete="email">
@@ -3896,6 +4030,14 @@
         '下載 Supabase 資料庫設定 SQL': 'Download Supabase database setup SQL',
         'Publishable／anon key（公開用戶端金鑰，不可填 service_role）': 'Publishable / anon key (public client key; never use service_role)',
         '儲存雲端連線設定': 'Save Cloud Connection',
+        '尚未設定': 'Not configured', '設定已儲存': 'Saved',
+        '有未儲存變更': 'Unsaved changes', 'Supabase 連線設定': 'Supabase Connection',
+        '填入 Supabase 專案網址和公開用戶端金鑰。這些設定只儲存在目前瀏覽器；公開金鑰可供網站使用，但絕不可填入 Secret／service_role 金鑰。': 'Enter your Supabase project URL and public client key. These settings are stored only in this browser. Public keys are intended for website use; never enter a Secret / service_role key.',
+        'Supabase 專案首頁顯示的網址，例如 https://your-project.supabase.co': 'The URL shown on your Supabase project dashboard, e.g. https://your-project.supabase.co',
+        '使用以 sb_publishable_ 開頭的公開金鑰；舊專案可使用 anon key。': 'Use the public key starting with sb_publishable_; legacy projects may use the anon key.',
+        '儲存並測試連線': 'Save and Test Connection',
+        '設定只影響此裝置和瀏覽器，不會更改其他用家的設定。': 'This only affects this device and browser; it will not change other users’ settings.',
+        '顯示': 'Show', '隱藏': 'Hide',
         '尚未設定雲端服務。': 'Cloud service is not configured.',
         '使用 Quillframe 雲端帳戶的電郵和密碼；這不是 Google 登入，也不會使用你的 Gmail 密碼。': 'Use your Quillframe cloud account email and password. This is not Google sign-in and does not use your Gmail password.',
         '請以 HTTPS 網站或 localhost 開啟此應用程式，file:// 無法進行雲端登入。': 'Open this app on an HTTPS site or localhost. Cloud sign-in is unavailable from file://.',
@@ -6231,6 +6373,22 @@
         $('#cloudProjectUrl').value = cloudConfig.url;
         $('#cloudPublishableKey').value = cloudConfig.key;
       }
+      function updateCloudConfigBadge() {
+        const url = $('#cloudProjectUrl').value.trim(), key = $('#cloudPublishableKey').value.trim();
+        const badge = $('#cloudConfigBadge');
+        if (!url && !key) setLocalizedText(badge, '尚未設定');
+        else if (cloudConfig?.url === url && cloudConfig?.key === key) setLocalizedText(badge, '設定已儲存');
+        else setLocalizedText(badge, '有未儲存變更');
+      }
+      $('#cloudProjectUrl').addEventListener('input', updateCloudConfigBadge);
+      $('#cloudPublishableKey').addEventListener('input', updateCloudConfigBadge);
+      $('#cloudKeyToggle').addEventListener('click', event => {
+        const input = $('#cloudPublishableKey'), show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        event.currentTarget.setAttribute('aria-pressed', String(show));
+        setLocalizedText(event.currentTarget, show ? '隱藏' : '顯示', show ? 'Hide' : 'Show');
+      });
+      updateCloudConfigBadge();
       $('#saveCloudConfig').addEventListener('click', async () => {
         try {
           const nextConfig = validateCloudConfig($('#cloudProjectUrl').value.trim(), $('#cloudPublishableKey').value.trim());
@@ -6239,6 +6397,7 @@
               '再次確認：儲存新的雲端網址和公開金鑰？')) return;
           cloudConfig = nextConfig;
           localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
+          updateCloudConfigBadge();
           await initializeCloudClient();
         } catch (error) {
           reportCloudError('無法設定雲端連線', 'Could not configure cloud connection', error);
