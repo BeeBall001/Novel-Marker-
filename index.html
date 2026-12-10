@@ -363,12 +363,13 @@
     .mobile-scene-switch {
       min-width: 0;
       flex: 1;
-      padding: 10px 12px;
+      padding: 10px 34px 10px 12px;
       border: 1px solid var(--line);
       border-radius: 7px;
       background: var(--white);
       color: var(--ink);
-      font: 13px var(--sans)
+      font: 13px var(--sans);
+      text-overflow: ellipsis
     }
 
     .mobile-scene-order {
@@ -634,31 +635,42 @@
 
     .goal-top {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      font-size: 11px
+      gap: 8px;
+      font-size: 12px
+    }
+
+    .goal-top > span {
+      white-space: nowrap
     }
 
     .goal-top strong {
-      color: var(--green)
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--green);
+      font: 600 14px var(--mono);
+      white-space: nowrap
     }
 
     .goal-target-input {
-      width: 66px;
-      margin-left: 4px;
-      padding: 3px 4px;
+      width: 76px;
+      margin: 0;
+      padding: 6px 8px;
       border: 1px solid var(--line);
-      border-radius: 4px;
+      border-radius: 6px;
       background: var(--paper);
       color: var(--ink);
-      font: 600 11px var(--mono);
-      text-align: right
+      font: 700 14px var(--mono);
+      text-align: center
     }
 
     .progress {
-      height: 5px;
+      height: 7px;
       background: var(--line);
       border-radius: 8px;
-      margin: 12px 0 8px;
+      margin: 14px 0 9px;
       overflow: hidden
     }
 
@@ -942,18 +954,6 @@
 
     .asset-section {
       margin-top: 25px
-    }
-
-    .quick-inspiration {
-      margin-top: 18px
-    }
-
-    .quick-inspiration textarea {
-      min-height: 84px
-    }
-
-    .quick-inspiration .prompt-heading {
-      margin-bottom: 8px
     }
 
     .asset-head {
@@ -1760,6 +1760,10 @@
       display: none
     }
 
+    .mobile-nav-backdrop {
+      display: none
+    }
+
     .toast {
       position: fixed;
       bottom: 22px;
@@ -1932,7 +1936,7 @@
       .topbar {
         grid-column: 1;
         padding: 0 13px;
-        gap: 11px
+        gap: 8px
       }
 
       .brand {
@@ -1968,7 +1972,9 @@
       }
 
       .mobile-project-button {
-        display: block
+        display: block;
+        flex: 0 0 auto;
+        white-space: nowrap
       }
 
       .avatar {
@@ -2035,6 +2041,7 @@
       }
 
       .goal-card {
+        grid-column: 1/-1;
         margin: 0
       }
 
@@ -2047,36 +2054,54 @@
         margin-top: 2px
       }
 
-      .quick-inspiration {
-        grid-column: 1/-1
-      }
-
       .mobile-tabs {
         position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 62px;
-        padding-bottom: env(safe-area-inset-bottom);
+        z-index: 31;
+        inset: 0 auto 0 0;
+        width: min(280px, 84vw);
+        height: 100dvh;
+        padding: calc(env(safe-area-inset-top) + 72px) 12px calc(env(safe-area-inset-bottom) + 16px);
         background: #fffefa;
-        border-top: 1px solid var(--line);
+        border-right: 1px solid var(--line);
         display: flex;
-        justify-content: flex-start;
-        align-items: center;
-        overflow-x: auto;
-        z-index: 5
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        transform: translateX(-101%);
+        transition: transform .22s ease
+      }
+
+      .mobile-tabs.open {
+        transform: translateX(0)
+      }
+
+      .mobile-nav-backdrop:not([hidden]) {
+        position: fixed;
+        z-index: 30;
+        inset: 0;
+        display: block;
+        border: 0;
+        background: #17201966
       }
 
       .mobile-tab {
-        flex: 1 0 46px;
+        flex: 0 0 auto;
+        width: 100%;
+        min-width: 0;
+        min-height: 46px;
+        padding: 8px 11px;
         border: 0;
+        border-radius: 6px;
         background: transparent;
         color: #777970;
-        font-size: 9px;
-        display: grid;
-        justify-items: center;
-        gap: 3px;
-        min-width: 54px
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: left
       }
 
       .mobile-tab.active {
@@ -2084,12 +2109,11 @@
         font-weight: 600
       }
 
-      .mobile-tab[data-editor-mode] {
-        flex-basis: 52px
-      }
-
       .mobile-tab span:first-child {
-        font-size: 17px
+        width: 24px;
+        flex: 0 0 24px;
+        font-size: 17px;
+        text-align: center
       }
 
       .mobile-tab.active {
@@ -2097,7 +2121,17 @@
       }
 
       .mobile-menu-btn {
-        display: block
+        display: grid;
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        place-items: center;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--white);
+        color: var(--ink);
+        font-size: 18px
       }
 
       .editor-layout[data-mode="novel"] .writing-area {
@@ -2165,8 +2199,7 @@
       }
 
       .right-panel>.panel-title,
-      .asset-section,
-      .quick-inspiration {
+      .asset-section {
         grid-column: 1
       }
 
@@ -2473,12 +2506,19 @@
       font-size: 10px
     }
 
+    .role-directory-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px
+    }
+
     .role-directory-item {
       display: flex;
-      width: 100%;
+      width: auto;
+      max-width: 100%;
       align-items: center;
       gap: 8px;
-      margin-top: 5px;
+      margin: 0;
       padding: 8px;
       border: 1px solid transparent;
       border-radius: 6px;
@@ -3532,6 +3572,162 @@
         padding-top: 20px
       }
     }
+
+    @media(max-width:760px) {
+      :root {
+        --mobile-topbar-height: calc(55px + env(safe-area-inset-top))
+      }
+
+      .app {
+        height: 100dvh;
+        min-height: 100dvh;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: var(--mobile-topbar-height) minmax(0, 1fr);
+        overflow: hidden
+      }
+
+      .topbar {
+        width: 100%;
+        min-width: 0;
+        height: var(--mobile-topbar-height);
+        padding: env(safe-area-inset-top) 13px 0
+      }
+
+      .brand,
+      .topbar .mobile-project-button,
+      .topbar .language-toggle,
+      .topbar .theme-toggle {
+        flex: 0 0 auto;
+        white-space: nowrap
+      }
+
+      .project-name {
+        min-width: 0
+      }
+
+      .topbar #projectExportTop {
+        display: none
+      }
+
+      .workspace {
+        height: 100%;
+        min-height: 0;
+        min-width: 0;
+        padding-bottom: 0;
+        overscroll-behavior: contain
+      }
+
+      .page {
+        min-width: 0;
+        min-height: calc(100dvh - var(--mobile-topbar-height))
+      }
+
+      .editor-layout {
+        min-width: 0;
+        min-height: calc(100dvh - var(--mobile-topbar-height))
+      }
+
+      .editor-layout[data-mode="article"] .writing-area {
+        display: flex;
+        flex: 1 0 auto;
+        flex-direction: column;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        min-height: calc(100dvh - var(--mobile-topbar-height));
+        margin: 0;
+        padding: 10px 14px 12px
+      }
+
+      .editor-layout[data-mode="article"] .novel-workbench {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0
+      }
+
+      .editor-layout[data-mode="article"] #scenePanel {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0
+      }
+
+      .editor-layout[data-mode="article"] #mapPanel {
+        display: none
+      }
+
+      .editor-layout[data-mode="article"] .mobile-scene-switch-row {
+        flex: 0 0 auto;
+        margin-bottom: 6px
+      }
+
+      .editor-layout[data-mode="article"] .crumb {
+        display: none
+      }
+
+      .editor-layout[data-mode="article"] .novel-workbench > h2,
+      .editor-layout[data-mode="article"] .novel-workbench > .story-views {
+        display: none
+      }
+
+      .editor-layout[data-mode="article"] .title-input {
+        flex: 0 0 auto;
+        font-size: 23px
+      }
+
+      .editor-layout[data-mode="article"] .node-editor-head {
+        display: none
+      }
+
+      .editor-layout[data-mode="article"] .subtitle-input {
+        flex: 0 0 auto;
+        padding: 4px 0 8px
+      }
+
+      .editor-layout[data-mode="article"] .toolbar {
+        top: 0;
+        flex: 0 0 auto;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+        padding: 4px 0
+      }
+
+      .editor-layout[data-mode="article"] .word-meta {
+        width: 100%;
+        margin-left: 0;
+        text-align: right
+      }
+
+      .editor-layout[data-mode="article"] .editor {
+        flex: 1 1 auto;
+        width: 100%;
+        height: auto;
+        min-height: 35vh;
+        resize: none;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px;
+        background: var(--white);
+        font-size: 16px;
+        line-height: 1.85
+      }
+
+      .editor-layout[data-mode="article"] .editor:focus {
+        border-color: var(--green);
+        box-shadow: 0 0 0 2px var(--green-soft)
+      }
+
+      .editor-layout[data-mode="article"] .focus-footer {
+        flex: 0 0 auto;
+        margin-top: 8px
+      }
+
+      .editor-layout[data-mode="article"] .right-panel {
+        width: 100%;
+        min-width: 0
+      }
+    }
   </style>
   <script>try { if (localStorage.getItem('quillframe-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; const palette = localStorage.getItem('quillframe-palette'); if (['sage', 'aqua', 'ember', 'khaki', 'mono'].includes(palette)) document.documentElement.dataset.palette = palette; if (localStorage.getItem('quillframe-language') === 'en') document.documentElement.lang = 'en' } catch { }</script>
 </head>
@@ -3539,6 +3735,7 @@
 <body>
   <div class="app">
     <header class="topbar">
+      <button class="mobile-menu-btn" id="mobileMenuToggle" type="button" aria-label="工作區選單" title="工作區選單" aria-controls="mobileWorkspaceNav" aria-expanded="false">☰</button>
       <div class="brand"><span class="brand-mark">q</span><span class="brand-word">quillframe</span></div>
       <input class="project-name" id="projectName" aria-label="專案名稱" value="雨停之前">
       <button class="mobile-project-button" id="mobileProjectOpen" type="button">專案</button>
@@ -3630,7 +3827,7 @@
                   <div class="role-library-layout">
                     <aside class="role-directory">
                       <div class="role-directory-heading"><strong>角色名單</strong><span id="roleCount"></span></div>
-                      <div id="roleDirectoryList"></div>
+                      <div class="role-directory-list" id="roleDirectoryList"></div>
                     </aside>
                     <div class="role-profile-editor">
                       <div class="role-profile-header">
@@ -3709,15 +3906,6 @@
               </div>
               <div class="asset-grid" id="assetGrid"></div>
             </div>
-            <section class="quick-inspiration prompt-card" id="quickInspiration" aria-labelledby="quickInspirationHeading">
-              <div class="prompt-heading"><span id="quickInspirationHeading">✳　靈感筆記</span><span class="prompt-note-count" id="quickInspirationCount"></span></div>
-              <textarea id="quickInspirationText" aria-label="快速靈感筆記內容" placeholder="記下正在寫作時想到的點子……"></textarea>
-              <input class="prompt-tags-input" id="quickInspirationTags" aria-label="快速靈感筆記標籤" placeholder="標籤，以逗號分隔">
-              <div class="prompt-save-row">
-                <button class="prompt-save-button" id="saveQuickInspiration" type="button">儲存筆記</button>
-                <button id="openInspirationLibrary" type="button">查看全部</button>
-              </div>
-            </section>
           </aside>
         </div>
       </section>
@@ -3742,7 +3930,7 @@
           <div class="page-head">
             <div>
               <h1>素材庫</h1>
-              <p>為故事收藏視覺線索。</p>
+              <p>管理圖片素材與靈感筆記，整理故事線索。</p>
             </div><button class="top-action" id="importButton">＋　匯入圖片</button>
           </div>
           <div class="import-drop" id="dropZone">
@@ -3916,7 +4104,8 @@
         </div>
       </section>
     </main>
-    <nav class="mobile-tabs" aria-label="工作區">
+    <button class="mobile-nav-backdrop" id="mobileNavBackdrop" type="button" aria-label="關閉工作區選單" hidden></button>
+    <nav class="mobile-tabs" id="mobileWorkspaceNav" aria-label="工作區" aria-hidden="true" inert>
       <button class="mobile-tab active" data-editor-mode="article" type="button"><span>✎</span><span>文章</span></button>
       <button class="mobile-tab" data-editor-mode="novel" type="button"><span>▤</span><span>小說</span></button>
       <button class="mobile-tab" data-editor-mode="roles" type="button"><span>♙</span><span>角色</span></button>
@@ -3979,7 +4168,8 @@
       let language = document.documentElement.lang === 'en' ? 'en' : 'zh-Hant';
       const originalText = new WeakMap(), originalAttributes = new WeakMap();
       const translations = {
-        '目前專案': 'Current Project', '工作區': 'Workspace', '文章': 'Article', '視覺小說': 'Visual Novel',
+        '目前專案': 'Current Project', '工作區': 'Workspace', '工作區選單': 'Workspace menu',
+        '關閉工作區選單': 'Close workspace menu', '文章': 'Article', '視覺小說': 'Visual Novel',
         '小說': 'Novel', '角色庫': 'Character Library', '角色': 'Characters', '背景圖片庫': 'Background Library',
         '背景': 'Backgrounds', '素材庫': 'Asset Library', '素材': 'Assets', '匯出作品': 'Export',
         '匯出': 'Export', '設定': 'Settings', '篇章與幕': 'Chapters & Acts', '寫作連續紀錄': 'Writing Streak',
@@ -4297,7 +4487,7 @@
         }
       }
       let library = loadLibrary(), projects = library.projects, activeProjectId = library.activeId;
-      let state = structuredClone(projects.find(project => project.id === activeProjectId).data), activePage = 'write', saveTimer, stageLineIndex = 0;
+      let state = structuredClone(projects.find(project => project.id === activeProjectId).data), activePage = 'write', saveTimer, articleSyncTimer, pendingArticleSync = null, stageLineIndex = 0;
       if (!Number.isInteger(state.dailyGoal) || state.dailyGoal < 1 || state.dailyGoal > 1000000) state.dailyGoal = 500;
       delete state.google; try { localStorage.removeItem('quillframe-auth-session') } catch { }
       let inspirationEditingId = null, inspirationEditingProjectId = activeProjectId, inspirationTagFilter = '', assetTagFilter = '';
@@ -4307,6 +4497,7 @@
       let roleLibrarySelected = '悠', pendingImageRole = '';
       state.scenes.forEach((scene, index) => { scene.kind = scene.kind || 'chapter'; scene.parentId = scene.parentId || ''; scene.articleTitle = scene.articleTitle ?? (index === 0 ? state.title : scene.title); scene.articleSubtitle = scene.articleSubtitle ?? (index === 0 ? state.subtitle : ''); scene.articleBody = scene.articleBody ?? (index === 0 ? state.body : (scene.text || '')); if (!Number.isFinite(scene.mapX)) scene.mapX = 18 + (index * 21) % 65; if (!Number.isFinite(scene.mapY)) scene.mapY = 25 + (index * 27) % 55 });
       function saveLibraryNow() {
+        flushArticleSync();
         const active = projects.find(project => project.id === activeProjectId);
         if (!active) throw new Error('目前專案不存在');
         active.data = state;
@@ -4698,7 +4889,21 @@
             $('#saveStatus').textContent = '儲存空間不足';
             toast('瀏覽器儲存空間不足，請匯出備份或移除大型圖片。');
           }
-        }, 220);
+        }, pendingArticleSync ? 520 : 220);
+      }
+      function queueArticleSync(scene, text, previousText) {
+        if (pendingArticleSync && pendingArticleSync.scene !== scene) flushArticleSync();
+        if (!pendingArticleSync) pendingArticleSync = { scene, text, previousText };
+        else pendingArticleSync.text = text;
+        clearTimeout(articleSyncTimer);
+        articleSyncTimer = setTimeout(flushArticleSync, 240);
+      }
+      function flushArticleSync() {
+        if (!pendingArticleSync) return;
+        clearTimeout(articleSyncTimer);
+        const pending = pendingArticleSync;
+        pendingArticleSync = null;
+        syncSceneText(pending.scene, pending.text, 'article', pending.previousText);
       }
       function toast(message) { const element = $('#toast'); element.textContent = translateText(message); element.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => element.classList.remove('show'), 2600) }
       function words(text) { const value = text.trim(); if (!value) return 0; const chinese = (value.match(/[\u3400-\u9fff\uf900-\ufaff]/g) || []).length; const latin = (value.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length; return chinese + latin }
@@ -4882,16 +5087,49 @@
         }
         return index;
       }
+      function createFragmentMatcher(fragments, getKeys = fragment => [fragment?.sourceSentence, fragment?.sourceText]) {
+        const indexesByKey = new Map(), offsetsByKey = new Map(), used = new Set();
+        fragments.forEach((fragment, index) => {
+          new Set(getKeys(fragment)).forEach(key => {
+            if (!indexesByKey.has(key)) indexesByKey.set(key, []);
+            indexesByKey.get(key).push(index);
+          });
+        });
+        let nextUnusedIndex = 0;
+        return {
+          take(key) {
+            const indexes = indexesByKey.get(key) || [];
+            let offset = offsetsByKey.get(key) || 0;
+            while (offset < indexes.length && used.has(indexes[offset])) offset++;
+            offsetsByKey.set(key, offset);
+            if (offset >= indexes.length) return -1;
+            const index = indexes[offset];
+            used.add(index);
+            offsetsByKey.set(key, offset + 1);
+            return index;
+          },
+          takeFirst() {
+            while (nextUnusedIndex < fragments.length && used.has(nextUnusedIndex)) nextUnusedIndex++;
+            if (nextUnusedIndex >= fragments.length) return -1;
+            const index = nextUnusedIndex++;
+            used.add(index);
+            return index;
+          },
+          isUsed(index) { return used.has(index); },
+          reserve(index) { used.add(index); }
+        };
+      }
       function sceneFragments(scene) {
         const steps = parseNovelText(scene.text || '').dialogueSteps;
         const previous = Array.isArray(scene.fragments) ? scene.fragments : [];
+        const stepSet = new Set(steps);
         const legacyBackgroundIndex = steps.length ? ensureSceneBackgroundAsset(scene) : null;
         if (previous.length === steps.length && steps.every((sourceText, index) => previous[index]?.sourceText === sourceText)) {
           previous.forEach(fragment => {
             if (typeof fragment.text !== 'string') fragment.text = fragment.sourceText;
             if (typeof fragment.articleLocked !== 'boolean') fragment.articleLocked = false;
             if (typeof fragment.novelLocked !== 'boolean') fragment.novelLocked = false;
-            if (!steps.includes(fragment.sourceSentence)) fragment.sourceSentence = fragment.sourceText;
+            if (!stepSet.has(fragment.sourceSentence)) fragment.sourceSentence = fragment.sourceText;
             if (typeof fragment.speaker !== 'string' || !state.characters[fragment.speaker]) fragment.speaker = scene.character || '旁白';
             if (!Number.isInteger(fragment.backgroundAssetIndex)) fragment.backgroundAssetIndex = legacyBackgroundIndex;
             if (fragment.backgroundAssetIndex !== null && !state.assets[fragment.backgroundAssetIndex]) fragment.backgroundAssetIndex = null;
@@ -4904,17 +5142,16 @@
           scene.fragments = previous;
           return previous;
         }
-        const used = new Set();
+        const matcher = createFragmentMatcher(previous, fragment => [fragment?.sourceText]);
         const previousIndexes = steps.map(sourceText => {
-          const match = previous.findIndex((fragment, index) => !used.has(index) && fragment?.sourceText === sourceText);
+          const match = matcher.take(sourceText);
           if (match < 0) return -1;
-          used.add(match);
           return match;
         });
         previousIndexes.forEach((previousIndex, index) => {
-          if (previousIndex >= 0 || !previous[index] || used.has(index)) return;
+          if (previousIndex >= 0 || !previous[index] || matcher.isUsed(index)) return;
           previousIndexes[index] = index;
-          used.add(index);
+          matcher.reserve(index);
         });
         scene.fragments = steps.map((sourceText, index) => {
           const saved = previous[previousIndexes[index]];
@@ -4922,7 +5159,7 @@
           return {
             id: typeof saved?.id === 'string' ? saved.id : crypto.randomUUID(),
             sourceText,
-            sourceSentence: typeof saved?.sourceSentence === 'string' && steps.includes(saved.sourceSentence) ? saved.sourceSentence : sourceText,
+            sourceSentence: typeof saved?.sourceSentence === 'string' && stepSet.has(saved.sourceSentence) ? saved.sourceSentence : sourceText,
             text: typeof saved?.text === 'string' ? saved.text : sourceText,
             articleLocked: typeof saved?.articleLocked === 'boolean' ? saved.articleLocked : false,
             novelLocked: typeof saved?.novelLocked === 'boolean' ? saved.novelLocked : false,
@@ -5303,7 +5540,6 @@
           return matchesTag && (!search || searchable.includes(search));
         });
         $('#inspirationCount').textContent = `${filtered.length}/${notes.length}`;
-        $('#quickInspirationCount').textContent = `${notes.length} 則已儲存`;
         if (!filtered.length) {
           const empty = document.createElement('p');
           empty.className = 'inspiration-note-empty';
@@ -5369,11 +5605,6 @@
           const hasDraft = $('#inspiration').value.trim() || $('#inspirationTags').value.trim();
           resetInspirationEditor();
           if (hasDraft) toast('未儲存的靈感筆記已清空。');
-        }
-        if ($('#quickInspiration').dataset.projectId !== activeProjectId) {
-          $('#quickInspirationText').value = '';
-          $('#quickInspirationTags').value = '';
-          $('#quickInspiration').dataset.projectId = activeProjectId;
         }
         normalizeInspirationNotes();
         if (!Number.isInteger(state.dailyGoal) || state.dailyGoal < 1 || state.dailyGoal > 1000000) state.dailyGoal = 500;
@@ -5835,28 +6066,27 @@
         renderStats();
         toast('今天的寫作已記錄，明天也來寫一點吧。');
       }
-      function syncSceneText(scene, text, source = 'article') {
+      function syncSceneText(scene, text, source = 'article', previousArticleBody) {
         if (source === 'novel') {
           const oldArticle = scene.articleBody || '';
           const oldNovelText = scene.text || '';
           const oldFragments = sceneFragments(scene);
           const oldSteps = parseNovelText(oldNovelText).dialogueSteps;
+          const oldFragmentText = new Set(oldFragments.flatMap(fragment => [fragment.sourceSentence, fragment.sourceText]));
           const steps = parseNovelText(text).dialogueSteps;
-          const used = new Set();
+          const matcher = createFragmentMatcher(oldFragments);
           let nextArticle = oldArticle;
 
           steps.forEach((step, index) => {
-            let fragmentIndex = oldFragments.findIndex((item, itemIndex) =>
-              !used.has(itemIndex) && (item.sourceSentence === step || item.sourceText === step)
-            );
+            let fragmentIndex = matcher.take(step);
             if (fragmentIndex < 0 && index < oldFragments.length) {
-              fragmentIndex = oldFragments.findIndex((item, itemIndex) => !used.has(itemIndex) && itemIndex === index);
+              if (!matcher.isUsed(index)) {
+                matcher.reserve(index);
+                fragmentIndex = index;
+              }
             }
-            if (fragmentIndex < 0) {
-              fragmentIndex = oldFragments.findIndex((item, itemIndex) => !used.has(itemIndex));
-            }
+            if (fragmentIndex < 0) fragmentIndex = matcher.takeFirst();
             if (fragmentIndex < 0) return;
-            used.add(fragmentIndex);
             const fragment = oldFragments[fragmentIndex];
             if (fragment.articleLocked || fragment.novelLocked) return;
             const oldSentence = fragment.sourceSentence || oldSteps[index] || fragment.sourceText;
@@ -5868,7 +6098,7 @@
 
           oldFragments.forEach((fragment, index) => {
             if (fragment.articleLocked || fragment.novelLocked) return;
-            if (!used.has(index)) {
+            if (!matcher.isUsed(index)) {
               const deletedSentence = fragment.sourceSentence || fragment.sourceText;
               if (deletedSentence && nextArticle.includes(deletedSentence)) {
                 nextArticle = nextArticle.replace(deletedSentence, '');
@@ -5880,7 +6110,7 @@
             nextArticle = nextArticle.replace(/\n{3,}/g, '\n\n').trim();
           }
           steps.forEach(step => {
-            const mapped = oldFragments.some(fragment => fragment.sourceSentence === step || fragment.sourceText === step);
+            const mapped = oldFragmentText.has(step);
             if (!mapped && step && !nextArticle.includes(step)) {
               nextArticle = `${nextArticle.trim()}${nextArticle.trim() ? '\n\n' : ''}${step}`;
             }
@@ -5892,19 +6122,16 @@
           const oldFragments = sceneFragments(scene);
           const oldNovelText = scene.text || '';
           const newSteps = parseNovelText(text).dialogueSteps;
-          const previousTextSteps = parseNovelText(scene.articleBody || '').dialogueSteps;
-          const used = new Set();
+          const previousTextSteps = parseNovelText(previousArticleBody ?? scene.articleBody ?? '').dialogueSteps;
+          const matcher = createFragmentMatcher(oldFragments);
+          const previousStepIndex = new Map();
+          previousTextSteps.forEach((step, index) => {
+            if (!previousStepIndex.has(step)) previousStepIndex.set(step, index);
+          });
           const newFragments = newSteps.map((step, index) => {
-            let fragmentIndex = oldFragments.findIndex((item, itemIndex) =>
-              !used.has(itemIndex) && (item.sourceSentence === previousTextSteps[index] || item.sourceText === previousTextSteps[index])
-            );
-            if (fragmentIndex < 0) {
-              fragmentIndex = oldFragments.findIndex((item, itemIndex) =>
-                !used.has(itemIndex) && (item.sourceSentence === step || item.sourceText === step)
-              );
-            }
+            let fragmentIndex = matcher.take(previousTextSteps[index]);
+            if (fragmentIndex < 0) fragmentIndex = matcher.take(step);
             const saved = fragmentIndex >= 0 ? oldFragments[fragmentIndex] : null;
-            if (fragmentIndex >= 0) used.add(fragmentIndex);
             return {
               id: saved?.id || crypto.randomUUID(),
               sourceText: step,
@@ -5920,23 +6147,25 @@
             };
           });
 
+          const oldFragmentIds = new Set(oldFragments.map(fragment => fragment.id));
+          const newFragmentIds = new Set(newFragments.map(fragment => fragment.id));
           let nextNovelText = oldNovelText;
           oldFragments.forEach(fragment => {
             const oldSource = fragment.sourceSentence || fragment.sourceText;
             if (!oldSource) return;
-            const oldIndex = previousTextSteps.indexOf(oldSource);
+            const oldIndex = previousStepIndex.get(oldSource) ?? -1;
             const kept = fragment.novelLocked || fragment.articleLocked;
             if (kept) return;
             const newFragment = oldIndex >= 0 ? newFragments[oldIndex] : null;
             if (newFragment && nextNovelText.includes(oldSource)) {
               nextNovelText = nextNovelText.replace(oldSource, newFragment.text || newFragment.sourceText);
-            } else if (!newFragments.some(item => item.id === fragment.id) && nextNovelText.includes(oldSource)) {
+            } else if (!newFragmentIds.has(fragment.id) && nextNovelText.includes(oldSource)) {
               nextNovelText = nextNovelText.replace(oldSource, '');
             }
           });
 
           newFragments.forEach((fragment, index) => {
-            if (!oldFragments.some(item => item.id === fragment.id) && fragment.sourceText && !nextNovelText.includes(fragment.sourceText)) {
+            if (!oldFragmentIds.has(fragment.id) && fragment.sourceText && !nextNovelText.includes(fragment.sourceText)) {
               nextNovelText = `${nextNovelText.trimEnd()}${nextNovelText.trim() ? '\n\n' : ''}${fragment.sourceText}`;
             }
           });
@@ -5945,11 +6174,15 @@
           scene.text = nextNovelText.trim() ? nextNovelText : text;
           scene.fragments = newFragments;
         }
-        state.body = scene.articleBody;
-        $('#articleBody').value = scene.articleBody;
-        $('#sceneContent').value = scene.text;
-        renderStageDialogue(scene);
-        updateRoleCast(scene);
+        if (scene.id === state.activeScene) {
+          state.body = scene.articleBody;
+          const articleInput = $('#articleBody');
+          if (articleInput.value !== scene.articleBody) articleInput.value = scene.articleBody;
+          const novelInput = $('#sceneContent');
+          if (novelInput.value !== scene.text) novelInput.value = scene.text;
+          renderStageDialogue(scene);
+          updateRoleCast(scene);
+        }
         renderStats();
       }
       function switchPage(name) {
@@ -5961,8 +6194,19 @@
         if (name === 'checkin') renderCalendar();
         if (name === 'write') updateNovel();
       }
+      function setMobileNavigationOpen(open) {
+        const nav = $('#mobileWorkspaceNav'), toggle = $('#mobileMenuToggle');
+        nav.classList.toggle('open', open);
+        nav.setAttribute('aria-hidden', String(!open));
+        nav.inert = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        $('#mobileNavBackdrop').hidden = !open;
+        if (open) nav.querySelector('.mobile-tab.active')?.focus({ preventScroll: true });
+        else if (nav.contains(document.activeElement)) toggle.focus({ preventScroll: true });
+      }
       function setEditorMode(mode) {
         if (!['article', 'novel', 'roles', 'backgrounds'].includes(mode)) return;
+        flushArticleSync();
         const editor = $('#editorLayout'), previousMode = editor.dataset.mode, scene = currentScene();
         if (mode === previousMode) return;
         if (scene && ['article', 'novel'].includes(previousMode) && ['article', 'novel'].includes(mode)) {
@@ -6202,6 +6446,14 @@
       $('#themeToggle').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
       $$('.palette-option').forEach(button => button.addEventListener('click', () => applyPalette(button.dataset.palette)));
       $('#languageToggle').addEventListener('click', () => applyLanguage(language === 'en' ? 'zh-Hant' : 'en'));
+      $('#mobileMenuToggle').addEventListener('click', () => setMobileNavigationOpen($('#mobileWorkspaceNav').classList.contains('open') === false));
+      $('#mobileNavBackdrop').addEventListener('click', () => setMobileNavigationOpen(false));
+      $('#mobileWorkspaceNav').addEventListener('click', event => {
+        if (event.target.closest('button')) setMobileNavigationOpen(false);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && $('#mobileWorkspaceNav').classList.contains('open')) setMobileNavigationOpen(false);
+      });
       
       $$('[data-editor-mode]').forEach(button => button.addEventListener('click', () => {
         if (activePage !== 'write') switchPage('write');
@@ -6211,7 +6463,33 @@
       $('#moveSceneEarlier').addEventListener('click', () => moveStoryScene(state.activeScene, -1));
       $('#moveSceneLater').addEventListener('click', () => moveStoryScene(state.activeScene, 1));
       $('#newSceneType').addEventListener('change', updateNodeEditor); $('#addScene').addEventListener('click', () => openNodeModal('chapter')); $('#confirmScene').addEventListener('click', createStoryNode); $('#sceneModal').addEventListener('click', event => { if (event.target.id === 'sceneModal') event.currentTarget.classList.remove('open') }); $('#cancelScene').addEventListener('click', () => $('#sceneModal').classList.remove('open'));
-      $('#articleTitle').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; scene.articleTitle = event.target.value; state.title = event.target.value; persist() }); $('#articleSubtitle').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; scene.articleSubtitle = event.target.value; state.subtitle = event.target.value; persist() }); $('#articleBody').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; syncSceneText(scene, event.target.value, 'article'); persist() }); $('#sceneContent').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; syncSceneText(scene, event.target.value, 'novel'); renderStoryNavigation(); persist() }); $('#activeNodeTitle').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; scene.title = event.target.value; $('#mapPointTitle').value = scene.title; $('#editorCrumb').textContent = `${state.name}　/　${scene.title}`; document.querySelectorAll(`.map-node[data-scene-id="${scene.id}"] .map-label`).forEach(label => label.textContent = `${scene.kind === 'act' ? '幕' : '篇章'} · ${scene.title}`); persist() }); $('#activeNodeTitle').addEventListener('change', () => { const scene = currentScene(); if (scene && !scene.title.trim()) { scene.title = '未命名節點'; $('#activeNodeTitle').value = scene.title; $('#mapPointTitle').value = scene.title; renderScenes(); renderStoryNavigation() } persist() }); $('#mapPointTitle').addEventListener('input', event => { $('#activeNodeTitle').value = event.target.value; $('#activeNodeTitle').dispatchEvent(new Event('input')) }); $('#mapPointType').addEventListener('change', event => { const scene = currentScene(); if (!scene) return; if (event.target.value === 'act') { const chapters = state.scenes.filter(item => item.kind !== 'act' && item.id !== scene.id); if (!chapters.length) { event.target.value = 'chapter'; toast('請先新增一個篇章，才能將此節點設為幕。'); return } scene.kind = 'act'; scene.parentId = $('#mapPointParent').value || chapters[0].id } else { scene.kind = 'chapter'; scene.parentId = '' } render(); setStoryView('map'); persist() }); $('#mapPointParent').addEventListener('change', event => { const scene = currentScene(); if (scene && scene.kind === 'act') { scene.parentId = event.target.value; renderScenes(); renderStoryNavigation(); persist() } });
+      $('#articleTitle').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; scene.articleTitle = event.target.value; state.title = event.target.value; persist() });
+      $('#articleSubtitle').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; scene.articleSubtitle = event.target.value; state.subtitle = event.target.value; persist() });
+      $('#articleBody').addEventListener('input', event => {
+        const scene = currentScene();
+        if (!scene) return;
+        if (pendingArticleSync && pendingArticleSync.scene !== scene) flushArticleSync();
+        const previousText = pendingArticleSync?.scene === scene ? pendingArticleSync.previousText : scene.articleBody || '';
+        scene.articleBody = event.target.value;
+        state.body = scene.articleBody;
+        queueArticleSync(scene, event.target.value, previousText);
+        persist();
+      });
+      $('#articleBody').addEventListener('blur', flushArticleSync);
+      window.addEventListener('pagehide', () => {
+        if (!pendingArticleSync) return;
+        try {
+          saveLibraryNow();
+        } catch (error) {
+          console.error('離開頁面時無法儲存文章變更：', error);
+        }
+      });
+      $('#sceneContent').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; syncSceneText(scene, event.target.value, 'novel'); renderStoryNavigation(); persist() });
+      $('#activeNodeTitle').addEventListener('input', event => { const scene = currentScene(); if (!scene) return; scene.title = event.target.value; $('#mapPointTitle').value = scene.title; $('#editorCrumb').textContent = `${state.name}　/　${scene.title}`; document.querySelectorAll(`.map-node[data-scene-id="${scene.id}"] .map-label`).forEach(label => label.textContent = `${scene.kind === 'act' ? '幕' : '篇章'} · ${scene.title}`); persist() });
+      $('#activeNodeTitle').addEventListener('change', () => { const scene = currentScene(); if (scene && !scene.title.trim()) { scene.title = '未命名節點'; $('#activeNodeTitle').value = scene.title; $('#mapPointTitle').value = scene.title; renderScenes(); renderStoryNavigation() } persist() });
+      $('#mapPointTitle').addEventListener('input', event => { $('#activeNodeTitle').value = event.target.value; $('#activeNodeTitle').dispatchEvent(new Event('input')) });
+      $('#mapPointType').addEventListener('change', event => { const scene = currentScene(); if (!scene) return; if (event.target.value === 'act') { const chapters = state.scenes.filter(item => item.kind !== 'act' && item.id !== scene.id); if (!chapters.length) { event.target.value = 'chapter'; toast('請先新增一個篇章，才能將此節點設為幕。'); return } scene.kind = 'act'; scene.parentId = $('#mapPointParent').value || chapters[0].id } else { scene.kind = 'chapter'; scene.parentId = '' } render(); setStoryView('map'); persist() });
+      $('#mapPointParent').addEventListener('change', event => { const scene = currentScene(); if (scene && scene.kind === 'act') { scene.parentId = event.target.value; renderScenes(); renderStoryNavigation(); persist() } });
       $$('[data-story-view]').forEach(button => button.addEventListener('click', () => setStoryView(button.dataset.storyView)));
       $$('[data-format]').forEach(button => button.addEventListener('click', () => formatText(button.dataset.format)));
       $('#fontSize').addEventListener('change', event => { state.fontSize = event.target.value; $('#articleBody').style.fontSize = `${state.fontSize}px`; persist() });
@@ -6343,19 +6621,6 @@
         renderStats();
         persist();
       });
-      $('#saveQuickInspiration').addEventListener('click', () => {
-        const text = $('#quickInspirationText').value.trim();
-        if (!text) return toast('請先輸入靈感內容。');
-        normalizeInspirationNotes();
-        const tags = [...new Set($('#quickInspirationTags').value.split(/[,，]/).map(tag => tag.trim().replace(/^#+/, '')).filter(Boolean))];
-        state.inspirationNotes.unshift({ id: projectId(), text, tags });
-        $('#quickInspirationText').value = '';
-        $('#quickInspirationTags').value = '';
-        renderInspirationNotes();
-        persist();
-        toast('靈感筆記已儲存。');
-      });
-      $('#openInspirationLibrary').addEventListener('click', () => switchPage('images'));
       $('#assetSearch').addEventListener('input', renderAssets);
       $('#checkinButton').addEventListener('click', checkin); $('#logCheckin').addEventListener('click', checkin);
       $('#quickUpload').addEventListener('click', () => $('#imageInput').click()); $('#importButton').addEventListener('click', () => $('#imageInput').click()); $('#addBackgroundImage').addEventListener('click', () => $('#imageInput').click());
